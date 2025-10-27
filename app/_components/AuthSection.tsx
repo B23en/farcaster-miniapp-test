@@ -10,11 +10,21 @@ export default function AuthSection({ user, onAuthenticate }: AuthSectionProps) 
   return (
     <div className="text-center">
       <h2 className="text-lg font-semibold mb-3">
-        Farcaster Authentication
+        *No* Farcaster Authentication
       </h2>
       {user ? (
         <div>
           <p className="text-green-600 mb-2">{UI_MESSAGES.authSuccess}</p>
+          {user.pfpUrl && (
+            <img
+              src={user.pfpUrl}
+              alt="Profile"
+              className="w-20 h-20 rounded-full mx-auto mb-2"
+            />
+          )}
+          {user.displayName && (
+            <p className="text-gray-800 font-semibold mb-1">{user.displayName}</p>
+          )}
           {user.username && (
             <p className="text-gray-600 mb-2">@{user.username}</p>
           )}

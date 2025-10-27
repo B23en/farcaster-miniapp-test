@@ -27,14 +27,27 @@ export default function UserAuthorization() {
         setIsSDKLoaded(true);
 
         await sdk.actions.ready();
+
+        // fetch user data directly without auth
+        if (inMiniApp) {
+          const context = await sdk.context;
+          const contextUser = context.user;
+
+          const res = await fetch(`/api/userdata?fid=${contextUser.fid}`);
+          const additionalProfile = await res.json();
+
+          setUser({
+            fid: contextUser.fid,
+            username: contextUser.username,
+            displayName: contextUser.displayName,
+            pfpUrl: contextUser.pfpUrl,
+            profile: additionalProfile
+          });
+        }
+
       } catch (error) {
         console.error(UI_MESSAGES.errors.sdkInitFailed, error);
         setIsSDKLoaded(true);
-        try {
-          await sdk.actions.ready();
-        } catch (readyError) {
-          console.error("Failed to call sdk.actions.ready():", readyError);
-        }
       }
     };
 
