@@ -15,6 +15,7 @@ export default function UserAuthorization() {
   const [isSDKLoaded, setIsSDKLoaded] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isInMiniApp, setIsInMiniApp] = useState(false);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const { address, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
   const { disconnect } = useDisconnect();
@@ -41,18 +42,30 @@ export default function UserAuthorization() {
     initSDK();
   }, []);
 
+  // implement auto authentication
+  useEffect(() => {
+    if (isSDKLoaded && isInMiniApp && !user) {
+      authenticateUser();
+    }
+  }, [isSDKLoaded, isInMiniApp, user]);
+
   const authenticateUser = async () => {
     try {
       if (!isInMiniApp) {
         alert(UI_MESSAGES.errors.notInFarcaster);
         return;
       }
+
+      setIsAuthenticating(true);
+
       const { token } = await sdk.quickAuth.getToken();
 
       const userData = await fetchUserProfile(token);
       setUser({ token, ...userData });
     } catch (error) {
       console.error(UI_MESSAGES.errors.authFailed, error);
+    } finally {
+      setIsAuthenticating(false);
     }
   };
 
@@ -65,7 +78,11 @@ export default function UserAuthorization() {
       <AppHeader isInMiniApp={isInMiniApp} />
 
       <div className="space-y-6">
-        <AuthSection user={user} onAuthenticate={authenticateUser} />
+        <AuthSection
+          user={user}
+          onAuthenticate={authenticateUser}
+          isAuthenticating={isAuthenticating}
+        />
 
         <WalletSection
           isConnected={isConnected}

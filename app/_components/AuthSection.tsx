@@ -4,13 +4,14 @@ import { UI_MESSAGES } from '@/app/_lib/constants';
 interface AuthSectionProps {
   user: User | null;
   onAuthenticate: () => void;
+  isAuthenticating: boolean;
 }
 
-export default function AuthSection({ user, onAuthenticate }: AuthSectionProps) {
+export default function AuthSection({ user, onAuthenticate, isAuthenticating }: AuthSectionProps) {
   return (
     <div className="text-center">
       <h2 className="text-lg font-semibold mb-3">
-        Farcaster Authentication
+        *Auto* Farcaster Authentication
       </h2>
       {user ? (
         <div>
@@ -33,9 +34,14 @@ export default function AuthSection({ user, onAuthenticate }: AuthSectionProps) 
       ) : (
         <button
           onClick={onAuthenticate}
-          className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded transition-colors"
+          disabled={isAuthenticating}
+          className={`font-bold py-2 px-4 rounded transition-colors ${
+            isAuthenticating
+              ? 'bg-gray-400 cursor-not-allowed'
+              : 'bg-purple-600 hover:bg-purple-700 text-white'
+          }`}
         >
-          Authenticate User
+          {isAuthenticating ? 'Auto Authenticating..' : 'Authenticate User'}
         </button>
       )}
     </div>
